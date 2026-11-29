@@ -266,4 +266,33 @@
       history.replaceState(null, '', id);
     });
   });
+
+  /* ---------- hero parallax ----------
+     The vehicle render drifts and settles as you scroll away from the top.
+     Transform only, rAF-throttled, and switched off for reduced motion. */
+  var heroFig = document.querySelector('.hero__figure img');
+  if (heroFig && !reduceMotion) {
+    var heroTarget = null;
+    var heroSection = document.querySelector('.hero');
+    var lastY = -1;
+    var paint = function () {
+      heroTarget = null;
+      var y = window.scrollY;
+      if (y === lastY) return;
+      lastY = y;
+      var limit = (heroSection ? heroSection.offsetHeight : 700) + 200;
+      if (y > limit) return;           // out of view — stop doing work
+      var t = Math.min(y / 620, 1);    // normalised 0..1 over the first screen
+      // subtle: the frame lifts, the image inside drifts the other way
+      heroFig.style.transform =
+        'translate3d(0,' + (t * -14).toFixed(2) + 'px,0) scale(' + (1 + t * 0.045).toFixed(4) + ')';
+    };
+    var onHeroScroll = function () {
+      if (heroTarget) return;
+      heroTarget = window.requestAnimationFrame(paint);
+    };
+    window.addEventListener('scroll', onHeroScroll, { passive: true });
+    paint();
+  }
+
 })();

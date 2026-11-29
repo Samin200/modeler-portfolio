@@ -348,6 +348,11 @@ button{ font: inherit; color: inherit; background: none; border: 0; cursor: poin
 }
 .hero__figure img{
   width: 100%; aspect-ratio: 16/10; object-fit: cover;
+  will-change: transform;
+  transform-origin: 50% 55%;
+}
+@media (prefers-reduced-motion: reduce){
+  .hero__figure img{ will-change: auto; }
 }
 .hero__cap{
   display: flex; align-items: center; gap: 8px;
@@ -512,6 +517,34 @@ button{ font: inherit; color: inherit; background: none; border: 0; cursor: poin
 }
 .card:hover .card__count, .card:focus-within .card__count{
   opacity: 1; transform: none;
+}
+/* multi-image cards advertise the count even before you hover */
+.card__count--static{ opacity: 1; transform: none; }
+
+/* explicit "open" cue so every card reads as clickable */
+.card::after{
+  content: 'View';
+  position: absolute;
+  left: 14px; bottom: 14px;
+  font-family: var(--mono); font-size: 10px;
+  letter-spacing: .12em; text-transform: uppercase;
+  color: var(--ink);
+  background: rgba(8,9,11,.82);
+  border: 1px solid rgba(255,255,255,.14);
+  border-radius: 3px;
+  padding: 5px 10px;
+  display: inline-flex; align-items: center; gap: 6px;
+  opacity: 0; transform: translateY(4px);
+  transition: opacity .25s var(--ease), transform .25s var(--ease);
+  pointer-events: none;
+  z-index: 2;
+}
+.card:hover::after, .card:focus-visible::after{
+  opacity: 1; transform: none;
+}
+@media (hover: none){
+  /* touch devices never hover — leave the cue out */
+  .card::after{ display: none; }
 }
 .card__count svg{ width: 10px; height: 10px; }
 
