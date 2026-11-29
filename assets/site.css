@@ -846,3 +846,20 @@ button{ font: inherit; color: inherit; background: none; border: 0; cursor: poin
   .hero__meta .dot{ margin-top: 1px; }
   .section__note{ font-size: 14px; }
 }
+
+/* three contact actions: discord link, copy username, roblox */
+.contact__actions{ flex-wrap: wrap; }
+.btn--discord svg{ width: 17px; height: 17px; margin-right: -1px; }
+.btn--copy{
+  font-size: 13px;
+  padding-inline: 20px;
+}
+.btn--copy.is-copied{
+  border-color: rgba(110,231,160,.5);
+  color: var(--ok);
+  background: rgba(110,231,160,.07);
+}
+@media (max-width: 560px){
+  .contact__actions{ flex-direction: column; align-items: stretch; }
+  .contact__actions .btn{ justify-content: center; }
+}

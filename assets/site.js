@@ -230,8 +230,12 @@
       var handle = 'saitodsora';
       var done = function () {
         if (!copyLabel) return;
-        copyLabel.textContent = 'Copied · ' + handle;
-        window.setTimeout(function () { copyLabel.textContent = original; }, 1900);
+        copyLabel.textContent = 'Copied';
+        copyBtn.classList.add('is-copied');
+        window.setTimeout(function () {
+          copyLabel.textContent = original;
+          copyBtn.classList.remove('is-copied');
+        }, 1900);
       };
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(handle).then(done, done);
