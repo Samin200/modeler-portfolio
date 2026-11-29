@@ -619,38 +619,14 @@ button{ font: inherit; color: inherit; background: none; border: 0; cursor: poin
 /* ============================================================
    TESTIMONIALS
    ============================================================ */
-.quotes{
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, .9fr);
-  gap: clamp(24px, 4vw, 56px);
-  align-items: start;
-}
-@media (max-width: 880px){ .quotes{ grid-template-columns: 1fr; } }
-
-.quotes__lead{
-  border-left: 2px solid var(--accent);
-  padding-left: clamp(20px, 2.6vw, 30px);
-}
-.quotes__lead p{
-  font-size: clamp(1.35rem, 2.5vw, 1.95rem);
-  font-weight: 550;
-  line-height: 1.35;
-  letter-spacing: -.022em;
-  color: var(--ink);
-}
-.quotes__lead cite{
-  display: block;
-  font-family: var(--mono); font-size: 11px;
-  letter-spacing: .1em; text-transform: uppercase;
-  color: var(--ink-4); font-style: normal;
-  margin-top: 18px;
-}
-
 .dms{
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
+  grid-template-columns: repeat(4, 1fr);
+  gap: clamp(12px, 1.5vw, 18px);
 }
+/* when the section has no lead quote, the DMs run the full width */
+.dms--full{ grid-column: 1 / -1; }
+@media (max-width: 900px){ .dms{ grid-template-columns: 1fr 1fr; } }
 @media (max-width: 520px){ .dms{ grid-template-columns: 1fr; } }
 .dm{
   border: 1px solid var(--line);
@@ -660,7 +636,7 @@ button{ font: inherit; color: inherit; background: none; border: 0; cursor: poin
   transition: border-color .3s var(--ease);
 }
 .dm:hover{ border-color: #333a45; }
-.dm img{ width: 100%; aspect-ratio: 16/11; object-fit: cover; object-position: top; }
+.dm img{ width: 100%; aspect-ratio: 4/3; object-fit: cover; object-position: top; }
 .dm figcaption{
   font-family: var(--mono); font-size: 10px;
   letter-spacing: .05em; text-transform: uppercase;
