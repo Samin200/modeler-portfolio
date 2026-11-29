@@ -623,7 +623,7 @@ button{ font: inherit; color: inherit; background: none; border: 0; cursor: poin
    ============================================================ */
 .services{
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: clamp(10px, 1vw, 14px);
 }
 .service{
@@ -670,11 +670,10 @@ button{ font: inherit; color: inherit; background: none; border: 0; cursor: poin
    ============================================================ */
 .process{
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 0;
-  border-top: 1px solid var(--line-soft);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(10px, 1vw, 14px);
 }
-@media (max-width: 780px){ .process{ grid-template-columns: 1fr; } }
+@media (max-width: 780px){ .process{ grid-template-columns: minmax(0, 1fr); } }
 .step{
   padding: clamp(24px, 2.6vw, 32px);
   border: 1px solid var(--line);
@@ -700,27 +699,50 @@ button{ font: inherit; color: inherit; background: none; border: 0; cursor: poin
    ============================================================ */
 .dms{
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: clamp(12px, 1.5vw, 18px);
+  /* two columns: four is too narrow for a Discord screenshot to stay readable */
+  grid-template-columns: repeat(2, 1fr);
+  gap: clamp(12px, 1.6vw, 20px);
+  align-items: start;
 }
 /* when the section has no lead quote, the DMs run the full width */
 .dms--full{ grid-column: 1 / -1; }
-@media (max-width: 900px){ .dms{ grid-template-columns: 1fr 1fr; } }
-@media (max-width: 520px){ .dms{ grid-template-columns: 1fr; } }
+@media (max-width: 640px){ .dms{ grid-template-columns: 1fr; } }
 .dm{
+  display: flex; flex-direction: column;
+  text-align: left;
+  padding: 0;
   border: 1px solid var(--line);
   border-radius: 4px;
   overflow: hidden;
   background: var(--surface);
-  transition: border-color .3s var(--ease);
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+  transition: border-color .3s var(--ease), transform .3s var(--ease);
 }
-.dm:hover{ border-color: #333a45; }
-.dm img{ width: 100%; aspect-ratio: 4/3; object-fit: cover; object-position: top; }
-.dm figcaption{
+.dm:hover, .dm:focus-visible{
+  border-color: #3a4250;
+  transform: translateY(-2px);
+  outline: none;
+}
+.dm:focus-visible{ box-shadow: 0 0 0 2px var(--accent); }
+/* show each screenshot at its own proportions — these are wide captures,
+   and cropping them to 4/3 cut off most of the conversation */
+.dm img{
+  width: 100%;
+  height: auto;
+  aspect-ratio: auto;
+  object-fit: contain;
+  display: block;
+  background: #0d0f13;
+}
+.dm__cap{
+  margin-top: auto;
+  display: block;
   font-family: var(--mono); font-size: 10px;
   letter-spacing: .05em; text-transform: uppercase;
   color: var(--ink-4);
-  padding: 10px 12px;
+  padding: 11px 13px;
   border-top: 1px solid var(--line-soft);
 }
 
@@ -861,14 +883,16 @@ button{ font: inherit; color: inherit; background: none; border: 0; cursor: poin
    SERVICES — responsive collapse
    ============================================================ */
 @media (max-width: 1080px){
-  .services{ grid-template-columns: repeat(3, 1fr); }
+  .services{ grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 @media (max-width: 720px){
-  .services{ grid-template-columns: 1fr 1fr; }
+  .services{ grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 480px){
-  .services{ grid-template-columns: 1fr; }
+  .services{ grid-template-columns: minmax(0, 1fr); }
 }
+/* minmax(0,..) everywhere: 1fr floors at min-content and long
+   unbreakable words in the service copy were forcing overflow */
 
 /* hero headline: tighter tracking on small screens */
 @media (max-width: 640px){

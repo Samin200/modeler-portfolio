@@ -295,4 +295,25 @@
     paint();
   }
 
+  /* ---------- DM screenshots open in the same viewer ---------- */
+  var dmWrap = document.querySelector('[data-dm-gallery]');
+  if (dmWrap) {
+    var dmButtons = $$('.dm', dmWrap);
+    var dmShots = $$('.dm img', dmWrap).map(function (img) {
+      return { src: img.currentSrc || img.src, alt: img.alt };
+    });
+    dmButtons.forEach(function (btn, idx) {
+      btn.addEventListener('click', function () {
+        gallery = dmShots;
+        cursor = idx;
+        lbTitle.textContent = 'Client feedback';
+        lastFocus = document.activeElement;
+        lb.setAttribute('open', '');
+        document.body.style.overflow = 'hidden';
+        renderLb();
+        lbClose.focus();
+      });
+    });
+  }
+
 })();
