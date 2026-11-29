@@ -443,6 +443,8 @@ button{ font: inherit; color: inherit; background: none; border: 0; cursor: poin
 .card__media{
   position: relative;
   aspect-ratio: 4/3;
+  flex: 1 1 auto;
+  min-height: 0;
   background: #0a0c0f;
   overflow: hidden;
 }
@@ -461,13 +463,10 @@ button{ font: inherit; color: inherit; background: none; border: 0; cursor: poin
 .card__body{
   padding: 17px 18px 19px;
   display: flex; flex-direction: column; gap: 8px;
-  flex: 1;
-  justify-content: flex-start;
+  flex: 0 0 auto;
 }
-/* push the tagline down so short cards don't look bottom-heavy */
-.card__blurb{ margin-top: auto; padding-top: 2px; }
+.card__blurb{ margin-top: 0; padding-top: 2px; }
 .card{ display: flex; flex-direction: column; }
-.card__media{ flex: none; }
 .card__tag{
   font-family: var(--mono); font-size: 10px;
   letter-spacing: .14em; text-transform: uppercase;
