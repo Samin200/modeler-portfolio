@@ -715,12 +715,12 @@ button{ font: inherit; color: inherit; background: none; border: 0; cursor: poin
   margin-top: 34px;
 }
 .contact__note{
-  font-family: var(--mono); font-size: 10.5px;
+  font-family: var(--mono); font-size: 11px;
   letter-spacing: .1em; text-transform: uppercase;
   color: var(--ink-4);
-  margin-top: 26px;
-  max-width: 52ch;
-  line-height: 1.9;
+  margin-top: 24px;
+  max-width: none;
+  line-height: 1.6;
 }
 
 /* ============================================================
