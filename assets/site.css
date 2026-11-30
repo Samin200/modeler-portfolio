@@ -449,6 +449,11 @@ button{ font: inherit; color: inherit; background: none; border: 0; cursor: poin
 }
 /* feature + wide spans */
 .card--wide{ grid-column: span 6; }
+/* the commissioned pairs read best as a matching 2-up, so the four
+   six-column cards close out the grid as a block */
+@media (max-width: 760px){
+  .card--wide{ grid-column: span 12; }
+}
 /* closing band that spans the full grid */
 .card--full{ grid-column: span 12; }
 .card--full .card__media{ aspect-ratio: 21/9; }
