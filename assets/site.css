@@ -7,6 +7,7 @@
 
 :root{
   --header-h:  68px;
+  --lb-bar-h:  64px;
   --bg:        #08090b;
   --bg-2:      #0d0f13;
   --surface:   #12151a;
@@ -824,27 +825,50 @@ button{ font: inherit; color: inherit; background: none; border: 0; cursor: poin
   background: rgba(6,7,9,.965);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
-  padding: clamp(16px, 3vw, 40px);
 }
-.lb[open]{ display: grid; grid-template-rows: 1fr auto; gap: 18px; }
+.lb[open]{ display: block; }
+
+/* --stage and --bar are pinned to the viewport, not laid out in flow.
+   A tall render used to stretch its grid row and push the counter and
+   arrows off the bottom of the screen. */
 .lb__stage{
-  display: grid; place-items: center;
-  min-height: 0;
-  position: relative;
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  bottom: var(--lb-bar-h);
+  padding: clamp(14px, 2.4vw, 34px);
+  overflow: hidden;
 }
+/* the image IS the stage box: percentage max-height on a centred grid
+   item does not resolve, so it was growing past the row and getting
+   cropped. object-fit handles the letterboxing instead. */
 .lb__img{
-  max-width: 100%; max-height: 100%;
-  width: auto; height: auto;
+  display: block;
+  width: 100%; height: 100%;
+  object-fit: contain;
   border-radius: 4px;
-  border: 1px solid var(--line);
-  box-shadow: 0 40px 100px -40px #000;
+  border: 0;
+  box-shadow: none;
+  filter: drop-shadow(0 30px 70px rgba(0,0,0,.85));
 }
 .lb__bar{
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  height: var(--lb-bar-h);
   display: flex; align-items: center; justify-content: space-between;
-  gap: 20px;
+  gap: 16px;
+  padding-inline: clamp(14px, 2.4vw, 34px);
+  border-top: 1px solid rgba(255,255,255,.07);
+  background: rgba(8,9,11,.92);
   font-family: var(--mono); font-size: 11px;
   letter-spacing: .08em; text-transform: uppercase;
   color: var(--ink-3);
+  z-index: 2;
+}
+.lb__bar > span:nth-child(2){
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  text-align: center;
 }
 .lb__counter{ color: var(--ink-4); font-variant-numeric: tabular-nums; }
 .lb__nav{ display: flex; gap: 8px; }
@@ -860,8 +884,23 @@ button{ font: inherit; color: inherit; background: none; border: 0; cursor: poin
 .lb__btn:hover{ background: rgba(255,255,255,.06); border-color: var(--ink-4); color: var(--ink); }
 .lb__btn svg{ width: 16px; height: 16px; }
 .lb__close{
-  position: absolute; top: clamp(16px, 3vw, 40px); right: clamp(16px, 3vw, 40px);
-  z-index: 2;
+  position: absolute;
+  top: clamp(12px, 2vw, 22px); right: clamp(12px, 2vw, 22px);
+  z-index: 3;
+  width: 44px; height: 44px;
+  background: rgba(12,14,18,.94);
+  border-color: rgba(255,255,255,.22);
+  color: var(--ink);
+  box-shadow: 0 8px 24px -8px #000;
+}
+.lb__close:hover{
+  background: rgba(28,32,40,.98);
+  border-color: rgba(255,255,255,.4);
+}
+@media (max-width: 560px){
+  .lb .lb__bar{ font-size: 10px; }
+  .lb__btn{ width: 44px; height: 44px; }
+  .lb .lb__bar > span:nth-child(2){ display: none; }
 }
 
 /* ============================================================
@@ -953,4 +992,86 @@ button{ font: inherit; color: inherit; background: none; border: 0; cursor: poin
   position: absolute; inset: 0;
   background: linear-gradient(to bottom, var(--bg) 0%, transparent 30%, transparent 70%, var(--bg) 100%);
   pointer-events: none;
+}
+
+/* ============================================================
+   REFERENCE → RESULT
+   Four before/after pairs proving the models match the brief.
+   ============================================================ */
+.refmatch{
+  margin-top: clamp(46px, 5vw, 76px);
+  padding-top: clamp(32px, 3.4vw, 48px);
+  border-top: 1px solid var(--line-soft);
+}
+.refmatch__head{
+  display: grid;
+  grid-template-columns: minmax(0, .7fr) minmax(0, 1.3fr);
+  gap: clamp(16px, 3vw, 48px);
+  align-items: end;
+  margin-bottom: clamp(22px, 2.4vw, 34px);
+}
+.refmatch__note{
+  font-size: 14px; line-height: 1.65;
+  color: var(--ink-3);
+  max-width: 62ch;
+}
+.refmatch__grid{
+  display: grid;
+  gap: clamp(12px, 1.4vw, 18px);
+}
+.refmatch__pair{
+  display: grid;
+  grid-template-columns: minmax(0,1fr) 40px minmax(0,1fr);
+  gap: clamp(8px, 1vw, 14px);
+  align-items: center;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--surface);
+  padding: clamp(10px, 1vw, 14px);
+}
+.refmatch__shot{
+  position: relative;
+  overflow: hidden;
+  border-radius: 3px;
+  background: var(--bg-2);
+  aspect-ratio: 16 / 10;
+}
+.refmatch__shot img{
+  width: 100%; height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.refmatch__label{
+  position: absolute;
+  top: 8px; left: 8px;
+  z-index: 2;
+  font-family: var(--mono);
+  font-size: 9.5px; font-weight: 500;
+  letter-spacing: .14em; text-transform: uppercase;
+  color: var(--ink-2);
+  background: rgba(8,9,11,.86);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  border: 1px solid rgba(255,255,255,.12);
+  border-radius: 2px;
+  padding: 4px 8px;
+}
+.refmatch__label--out{
+  color: #0c1a12;
+  background: var(--ok);
+  border-color: var(--ok);
+}
+.refmatch__vs{
+  display: grid; place-items: center;
+  color: var(--ink-4);
+}
+.refmatch__vs svg{ width: 20px; height: 20px; }
+
+@media (max-width: 720px){
+  .refmatch__head{ grid-template-columns: minmax(0,1fr); gap: 10px; align-items: start; }
+  .refmatch__pair{
+    grid-template-columns: minmax(0,1fr);
+    gap: 8px;
+  }
+  .refmatch__vs{ transform: rotate(90deg); padding-block: 2px; }
 }
