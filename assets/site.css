@@ -1159,3 +1159,58 @@ button{ font: inherit; color: inherit; background: none; border: 0; cursor: poin
   .refmatch__head{ grid-template-columns: minmax(0,1fr); gap: 8px; align-items: start; }
   .refmatch__shot{ aspect-ratio: 5 / 4; }
 }
+
+/* ============================================================
+   MORE WORK
+   A secondary tier below the shelf: same card language, quieter.
+   3 across on desktop, 2 on tablet, 1 on mobile.
+   ============================================================ */
+.morework{
+  margin-top: clamp(54px, 5.5vw, 84px);
+  padding-top: clamp(34px, 3.4vw, 50px);
+  border-top: 1px solid var(--line-soft);
+}
+.morework__head{
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px 20px;
+  margin-bottom: clamp(20px, 2.2vw, 28px);
+}
+.morework__note{
+  font-size: 14.5px;
+  line-height: 1.6;
+  color: var(--ink-2);
+}
+
+.morework__grid{
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(12px, 1.4vw, 18px);
+}
+
+/* mini cards live in their own 3-col grid, so they must not inherit the
+   shelf's 12-column span maths */
+.card--mini{ grid-column: auto; }
+
+/* smaller than the main cards: they are deliberately secondary */
+.card--mini .card__media{ aspect-ratio: 16 / 10; }
+.card--mini .card__body{ padding: 14px 15px 16px; gap: 6px; }
+.card--mini .card__tag{ font-size: 9.5px; letter-spacing: .13em; }
+.card--mini .card__title{ font-size: 15px; }
+.card--mini .card__blurb{ font-size: 13.5px; line-height: 1.55; }
+.card--mini .card__media::after{
+  left: 10px; bottom: 10px;
+  padding: 4px 8px;
+  font-size: 9px;
+}
+
+@media (max-width: 900px){
+  .morework__grid{ grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 560px){
+  .morework__grid{ grid-template-columns: minmax(0, 1fr); }
+  .card--mini .card__body{ padding: 15px 16px 18px; }
+  .card--mini .card__title{ font-size: 16px; }
+  .card--mini .card__blurb{ font-size: 14px; }
+}
