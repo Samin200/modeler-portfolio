@@ -111,23 +111,55 @@ def build(name, art, fit, cx, cy, text, accent, gpos, gr):
     print('  %-22s %d KB' % (name, os.path.getsize(p) // 1024))
 
 
+def pill(base, xy, text, size=21, sp=2.4, padx=20, pady=11):
+    """Small tracked capsule label, top left."""
+    f = ImageFont.truetype(FONT % 'Medium', size)
+    d = ImageDraw.Draw(base)
+    tw = sum(d.textlength(c, font=f) for c in text) + sp * (len(text) - 1)
+    x, y = xy
+    w, h = tw + padx * 2, size + pady * 2 - 2
+    d.rounded_rectangle([x, y, x + w, y + h], radius=h / 2,
+                        fill=(6, 14, 27, 238), outline=ACC + (255,), width=2)
+    cx = x + padx
+    for ch in text:
+        d.text((cx, y + pady - 2), ch, font=f, fill=ACC + (255,))
+        cx += d.textlength(ch, font=f) + sp
+
+
+def slab(base, text, size=100, left=64, bottom=52):
+    """Cyan plate across the foot of the tile with navy type knocked into it.
+
+    This is the piece that makes the tile read at 250-300px, which is where a
+    gig thumbnail actually gets seen.
+    """
+    f = ImageFont.truetype(FONT % 'Bold', size)
+    d = ImageDraw.Draw(base)
+    tw = d.textlength(text, font=f)
+    x0, y1 = left, H - bottom
+    x1 = x0 + tw + 76
+    y0 = y1 - 146
+    d.rounded_rectangle([x0, y0, x1, y1], radius=10, fill=(4, 200, 228, 255))
+    d.rectangle([x0, y0, x0 + 12, y1], fill=(3, 132, 158, 255))   # darker leading edge
+    d.text((x0 + 38, y0 + 20), text, font=f, fill=(6, 17, 33, 255))
+
+
+def build(name, art, fit, cx, cy, text, label, size=102):
+    b = plate()
+    glow(b, W * .55, H * .58, 440, 150, alpha=70)
+    place_soft(b, art, fit[0], fit[1], W * cx, H * cy, feather=150)
+    slab(b, text, size=size)
+    pill(b, (64, 58), label)
+    logo(b)
+    p = os.path.join(OUT, name + '.jpg')
+    b.convert('RGB').save(p, 'JPEG', quality=94, optimize=True, progressive=True)
+    print('  %-22s %d KB' % (name, os.path.getsize(p) // 1024))
+
+
 if __name__ == '__main__':
     veh = Image.open(os.path.join(OUT, 'm-vehicles.jpg')).convert('RGB')
-    pro = Image.open(os.path.join(OUT, 'm-props.jpg')).convert('RGB')
     ani = Image.open(os.path.join(OUT, 'm-animals.png'))
+    pro = Image.open(os.path.join(OUT, 'm-props.jpg')).convert('RGB')
 
-    build('gig1-vehicles', veh, (1240, 660), W * .52, H * .47, 'ROBLOX VEHICLES', 'ROBLOX', (W * .55, H * .66), (380, 120))
-    build('gig2-characters', ani, (1210, 470), W * .52, H * .42, 'VOXEL CHARACTERS', 'VOXEL', (W * .55, H * .64), (410, 110))
-    b = plate()
-    glow(b, W * .58, H * .70, 420, 120, alpha=78)
-    place_soft(b, pro, 1130, 620, W * .54, H * .46)
-    scrim(b)
-    headline(b, 'ROBLOX PROPS', 'ROBLOX')
-    logo(b)
-    p3 = os.path.join(OUT, 'gig3-props.jpg')
-    b.convert('RGB').save(p3, 'JPEG', quality=94, optimize=True, progressive=True)
-    print('  %-22s %d KB' % ('gig3-props', os.path.getsize(p3) // 1024))
-
-    for n in ('gig1-vehicles', 'gig2-characters', 'gig3-props'):
-        im = Image.open(os.path.join(OUT, n + '.jpg'))
-        im.resize((300, 180), Image.LANCZOS).save('/tmp/shots/thumb-' + n + '.jpg', quality=90)
+    build('gig1-vehicles', veh, (1270, 660), .55, .43, 'ROBLOX VEHICLES', 'ROBLOX 3D ASSETS')
+    build('gig2-characters', ani, (1210, 470), .53, .40, 'VOXEL CHARACTERS', 'VOXEL CHARACTER PACK')
+    build('gig3-props', pro, (1150, 620), .55, .43, 'ROBLOX PROPS', 'ROBLOX 3D ASSETS')
