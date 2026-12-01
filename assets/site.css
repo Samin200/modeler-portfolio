@@ -16,9 +16,9 @@
   --line-soft: #1a1e25;
 
   --ink:       #f2f4f7;
-  --ink-2:     #b6bec9;
-  --ink-3:     #7c8794;
-  --ink-4:     #58616d;
+  --ink-2:     #c8d0da;
+  --ink-3:     #9aa4b1;
+  --ink-4:     #6e7886;
 
   --accent:    #9a86ff;
   --accent-2:  #5ad8e6;
@@ -42,8 +42,8 @@ body{
   background: var(--bg);
   color: var(--ink);
   font-family: var(--font);
-  font-size: 16px;
-  line-height: 1.6;
+  font-size: 16.5px;
+  line-height: 1.62;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overflow-x: hidden;
@@ -109,7 +109,7 @@ button{ font: inherit; color: inherit; background: none; border: 0; cursor: poin
 }
 
 .lede{
-  font-size: clamp(1rem, 1.35vw, 1.125rem);
+  font-size: clamp(1.06rem, 1.45vw, 1.2rem);
   color: var(--ink-2);
   line-height: 1.65;
   max-width: 46ch;
@@ -182,13 +182,17 @@ button{ font: inherit; color: inherit; background: none; border: 0; cursor: poin
   flex: none;
 }
 .brand__mark{
-  width: 26px; height: 26px; border-radius: 5px;
-  background: linear-gradient(150deg, var(--accent), #5c4bd6);
-  box-shadow: 0 0 0 1px rgba(255,255,255,.09), 0 4px 14px -4px rgba(154,134,255,.55);
+  width: 30px; height: 30px; border-radius: 6px;
   display: grid; place-items: center;
   flex: none;
+  background: transparent;
+  box-shadow: none;
 }
-.brand__mark svg{ width: 17px; height: 17px; }
+.brand__mark img{
+  width: 30px; height: 30px;
+  display: block;
+  object-fit: contain;
+}
 
 .nav__links{
   display: flex; align-items: center; gap: 28px;
@@ -300,14 +304,14 @@ button{ font: inherit; color: inherit; background: none; border: 0; cursor: poin
 }
 .hero__role{
   font-family: var(--mono);
-  font-size: clamp(11px, 1.05vw, 12.5px);
+  font-size: clamp(11.5px, 1.1vw, 13px);
   letter-spacing: .17em;
   text-transform: uppercase;
   color: var(--accent);
   margin-top: 14px;
 }
 .hero__tagline{
-  font-size: clamp(1.3rem, 2.4vw, 1.85rem);
+  font-size: clamp(1.42rem, 2.6vw, 2.05rem);
   font-weight: 500;
   line-height: 1.2;
   letter-spacing: -.026em;
@@ -419,7 +423,7 @@ button{ font: inherit; color: inherit; background: none; border: 0; cursor: poin
 }
 .section__head .h2{ margin-top: 14px; }
 .section__note{
-  font-size: 14.5px; color: var(--ink-3); line-height: 1.65;
+  font-size: 15.5px; color: var(--ink-2); line-height: 1.65;
   max-width: 48ch;
 }
 @media (min-width: 801px){ .section__note{ padding-bottom: 6px; } }
@@ -492,23 +496,26 @@ button{ font: inherit; color: inherit; background: none; border: 0; cursor: poin
 .card__media img.is-active{ opacity: 1; }
 
 .card__body{
-  padding: 17px 18px 19px;
+  padding: 18px 20px 22px;
   display: flex; flex-direction: column; gap: 8px;
   flex: 0 0 auto;
+  /* nothing in here may be clipped or overlapped */
+  min-height: 0;
+  overflow: visible;
 }
 .card__blurb{ margin-top: 0; padding-top: 2px; }
 .card{ display: flex; flex-direction: column; }
 .card__tag{
-  font-family: var(--mono); font-size: 10px;
+  font-family: var(--mono); font-size: 10.5px;
   letter-spacing: .14em; text-transform: uppercase;
   color: var(--accent-2);
 }
 .card__title{
-  font-size: 15.5px; font-weight: 550; letter-spacing: -.012em;
+  font-size: 17px; font-weight: 550; letter-spacing: -.014em;
   color: var(--ink);
 }
 .card__blurb{
-  font-size: 13px; line-height: 1.6; color: var(--ink-3);
+  font-size: 14.5px; line-height: 1.62; color: var(--ink-2);
 }
 
 /* count badge for multi-image cards */
@@ -531,8 +538,8 @@ button{ font: inherit; color: inherit; background: none; border: 0; cursor: poin
 /* multi-image cards advertise the count even before you hover */
 .card__count--static{ opacity: 1; transform: none; }
 
-/* explicit "open" cue so every card reads as clickable */
-.card::after{
+/* explicit "open" cue — anchored to the image, never the text block */
+.card__media::after{
   content: 'View';
   position: absolute;
   left: 14px; bottom: 14px;
@@ -549,12 +556,12 @@ button{ font: inherit; color: inherit; background: none; border: 0; cursor: poin
   pointer-events: none;
   z-index: 2;
 }
-.card:hover::after, .card:focus-visible::after{
+.card:hover .card__media::after, .card:focus-visible .card__media::after{
   opacity: 1; transform: none;
 }
 @media (hover: none){
   /* touch devices never hover — leave the cue out */
-  .card::after{ display: none; }
+  .card__media::after{ display: none; }
 }
 .card__count svg{ width: 10px; height: 10px; }
 
@@ -663,7 +670,31 @@ button{ font: inherit; color: inherit; background: none; border: 0; cursor: poin
   font-size: 15.5px; font-weight: 550; letter-spacing: -.012em;
   margin-bottom: 8px;
 }
-.service p{ font-size: 13.5px; color: var(--ink-3); line-height: 1.6; }
+.service p{ font-size: 14px; color: var(--ink-2); line-height: 1.6; }
+
+/* placeholder price line — edit the dollar values in index.html */
+.service__price{
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line-soft);
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+}
+.service__price span{
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--ink-4);
+}
+.service__price b{
+  font-family: var(--mono);
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: -.01em;
+  color: var(--ink);
+}
 
 .svc-more{
   margin-top: 26px;
@@ -709,10 +740,12 @@ button{ font: inherit; color: inherit; background: none; border: 0; cursor: poin
    ============================================================ */
 .dms{
   display: grid;
-  /* two columns: four is too narrow for a Discord screenshot to stay readable */
-  grid-template-columns: repeat(2, 1fr);
+  /* two shots: give them room and hold them at the container width so a
+     pair of screenshots does not stretch across the whole page */
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: clamp(12px, 1.6vw, 20px);
   align-items: start;
+  max-width: 980px;
 }
 /* when the section has no lead quote, the DMs run the full width */
 .dms--full{ grid-column: 1 / -1; }
@@ -1023,7 +1056,7 @@ button{ font: inherit; color: inherit; background: none; border: 0; cursor: poin
   color: var(--ink);
 }
 .refmatch__note{
-  font-size: 13.5px;
+  font-size: 14.5px;
   line-height: 1.6;
   color: var(--ink-3);
   max-width: 58ch;
