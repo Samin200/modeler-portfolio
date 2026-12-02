@@ -4,7 +4,7 @@ Same 1280x769 canvas, plate, typeface and headline as the other gig cards.
 Two equal panels with a label on each and an arrow bridging the seam, so the
 before/after reads instantly even at 300px.
 """
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFont, ImageFilter
 import os
 
 ROOT = '/home/user/modeler-portfolio'
@@ -12,6 +12,7 @@ OUT = os.path.join(ROOT, 'assets/fiverr')
 PLATE = os.path.join(ROOT, 'assets/art/fiverr-bright.jpg')
 FONT = '/tmp/ogfonts/Inter-%s.ttf'
 MONO = '/tmp/ogfonts/PlexMono-%s.ttf'
+LOGO = os.path.join(ROOT, 'assets/logo.png')
 
 W, H = 1280, 769
 INK = (7, 30, 56)
@@ -82,51 +83,64 @@ def panel_shadow(base, box, radius=6, spread=18, alpha=52):
         base.alpha_composite(lay)
 
 
+def lockup(base, size=58, pad=40):
+    """Dino mark + SAITREXX, top-right -- shared with the cover cards."""
+    mark = Image.open(LOGO).convert('RGBA').resize((size, size), Image.LANCZOS)
+    f = ImageFont.truetype(FONT % 'Bold', 27)
+    d = ImageDraw.Draw(base)
+    text = 'SAITREXX'
+    tw = d.textlength(text, font=f)
+    x = W - pad - (size + 13 + tw)
+    y = pad - 4
+    base.alpha_composite(mark, (int(x), int(y)))
+    d.text((x + size + 13, y + size / 2 + 2), text, font=f, fill=INK, anchor='lm')
+
+
 def main():
+    """Gallery card: my build as the hero, client photo as a small inset.
+
+    Used only where the client has agreed to their photo being shown. The
+    photo is deliberately small and the result is full-size, so the card
+    never presents someone else's photograph as the work.
+    """
     b = cover(Image.open(PLATE).convert('RGB'), W, H).convert('RGBA')
 
-    # crop the photographer's credit strip off the bottom before cropping to fit
+    hero = cover(Image.open(os.path.join(OUT, 'ai1-van.jpg')).convert('RGB'),
+                 W, H, ty=.52).convert('RGBA')
+    b = hero
+
+    # small inset of the client photo, top-left
     ref_src = Image.open(os.path.join(ROOT, 'assets/work/van-ref-1.jpg')).convert('RGB')
     ref_src = ref_src.crop((0, 0, ref_src.size[0], int(ref_src.size[1] * .92)))
-    ref = cover(ref_src, PW, PH, tx=.52, ty=.40).convert('RGBA')
-    res = cover(Image.open(os.path.join(OUT, 'ai1-van.jpg')).convert('RGB'),
-                PW, PH, ty=.50).convert('RGBA')
+    iw, ih = 344, 216
+    ins = cover(ref_src, iw, ih, tx=.52, ty=.40).convert('RGBA')
+    ix, iy = 48, 44
 
-    lx = MARGIN
-    rx = MARGIN + PW + GAP
-
-    panel_shadow(b, (lx, TOP, lx + PW, TOP + PH))
-    panel_shadow(b, (rx, TOP, rx + PW, TOP + PH))
-
-    b.alpha_composite(ref, (lx, TOP))
-    b.alpha_composite(res, (rx, TOP))
+    # soft shadow behind the inset
+    lay = Image.new('RGBA', (W, H), (0, 0, 0, 0))
+    dd = ImageDraw.Draw(lay)
+    dd.rounded_rectangle([ix - 10, iy - 10, ix + iw + 10, iy + ih + 12],
+                         radius=12, fill=(6, 26, 48, 60))
+    b.alpha_composite(lay.filter(ImageFilter.GaussianBlur(12)))
+    b.alpha_composite(ins, (ix, iy))
 
     d = ImageDraw.Draw(b)
-    for x in (lx, rx):
-        d.rounded_rectangle([x, TOP, x + PW - 1, TOP + PH - 1], radius=5,
-                            outline=(236, 249, 255, 210), width=2)
+    d.rounded_rectangle([ix, iy, ix + iw - 1, iy + ih - 1], radius=5,
+                        outline=(236, 249, 255, 230), width=2)
+    chip = ImageFont.truetype(MONO % 'Medium', 16)
+    d.rounded_rectangle([ix + 10, iy + 10, ix + 10 + 168, iy + 42],
+                        radius=4, fill=(6, 26, 48, 228))
+    d.text((ix + 22, iy + 26), 'CLIENT PHOTO', font=chip, fill=(236, 249, 255), anchor='lm')
 
-    b = scrim(b, .66, 226)
-
-    chip(b, (lx + 16, TOP + 16), 'REFERENCE PHOTO')
-    chip(b, (rx + 16, TOP + 16), 'MY BUILD')
-
-    arrow_badge(b, (lx + PW + rx) // 2, TOP + PH // 2, r=26)
-
+    b = scrim(b, .70, 240)
+    d = ImageDraw.Draw(b)
     f = ImageFont.truetype(FONT % 'Bold', 92)
-    d = ImageDraw.Draw(b)
-    x, y = 60, H - 130
-    d.text((x, y), 'REF', font=f, fill=ACC)
-    x += d.textlength('REF', font=f) + 24
-    cy = y + 55
-    d.line([(x, cy), (x + 52, cy)], fill=INK, width=9)
-    d.polygon([(x + 42, cy - 19), (x + 42, cy + 19), (x + 70, cy)], fill=INK)
-    x += 70 + 24
-    d.text((x, y), 'RESULT', font=f, fill=INK)
+    x = 60
+    d.text((x, H - 118), 'BUILT TO', font=f, fill=INK)
+    x += d.textlength('BUILT TO ', font=f)
+    d.text((x, H - 118), 'PHOTO', font=f, fill=ACC)
 
-    k = ImageFont.truetype(MONO % 'Medium', 21)
-    d.text((60, 56), 'BUILT FROM A CLIENT PHOTO', font=k, fill=INK)
-
+    lockup(b)
     b.convert('RGB').save(os.path.join(OUT, 'gig4-ref-result.jpg'), quality=92)
     print('gig4-ref-result')
 
