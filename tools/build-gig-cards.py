@@ -26,14 +26,42 @@ def cover(img, w, h, tx=.5, ty=.5):
                      int((nw - w) * tx) + w, int((nh - h) * ty) + h))
 
 
-def fit_extend(img, w, h):
-    """Full-height model group, flanks filled by stretching each edge column.
+def fit_extend_v(img, w, h):
+    """Fit the whole width, then extend the top and bottom from their own rows.
 
-    The AI plate is square, so a 16:9 crop would either shrink the animals or
-    cut them. Instead the group is scaled to the frame height and each flank is
-    filled by repeating the panel's own outermost column outward -- an exact
-    per-row match, so the vertical gradient continues seamlessly. Safe because
-    the group never touches the left or right edge.
+    The animal plate is 2.3:1 while the canvas is 1.66:1, so fitting the width
+    leaves a gap above and below. Row 0 is flat cyan sky and the last row is
+    even floor, so repeating them outward reads as the same gradient.
+    """
+    iw, ih = img.size
+    s = w / iw
+    fg = img.resize((w, int(ih * s + .5)), Image.LANCZOS).convert('RGB')
+    fw, fh = fg.size
+
+    canvas = Image.new('RGB', (w, h))
+    src, dst = fg.load(), canvas.load()
+
+    top_gap = (h - fh) // 2
+    bottom_gap = h - top_gap - fh
+
+    for x in range(w):
+        c_top, c_bot = src[x, 0], src[x, fh - 1]
+        for y in range(top_gap):
+            dst[x, y] = c_top
+        for y in range(fh):
+            dst[x, y + top_gap] = src[x, y]
+        for y in range(bottom_gap):
+            dst[x, y + top_gap + fh] = c_bot
+    return canvas
+
+
+def fit_extend(img, w, h):
+    """Fill the flanks from the image's own gradient columns, no band seam.
+
+    The AI plate is ~2.3:1 and the groups never touch the left or right edge,
+    so the outermost columns are pure gradient. Each flank is filled with a
+    vertically-interpolated copy of an edge column: the vertical gradient is
+    preserved exactly, and there is no horizontal seam to see.
     """
     iw, ih = img.size
     s = h / ih
@@ -52,7 +80,6 @@ def fit_extend(img, w, h):
             cp[x, y + y0] = lc
         for x in range(left + fw, w):
             cp[x, y + y0] = rc
-
     return canvas.convert('RGB')
 
 
@@ -85,14 +112,14 @@ def kicker(base, text, x=70, y=54):
     d.text((x, y), text, font=f, fill=INK)
 
 
-def card(src, lead, rest, kick, tx=.5, ty=.5, size=96, out='card.jpg', extend=0):
+def card(src, lead, rest, kick, tx=.5, ty=.5, size=96, out='card.jpg', contain=None):
     b = Image.open(src).convert('RGB')
-    if extend:
-        b = fit_extend(b, W, H)
-        canvas = Image.open(os.path.join(ROOT, 'assets/art/fiverr-bright.jpg')).convert('RGB')
-        canvas = cover(canvas, W, H).convert('RGBA')
-        canvas.alpha_composite(b.convert('RGBA'), (0, int(H * .02)))
-        b = canvas
+    if contain:
+        # fit the whole frame inside the canvas, then let its own plate fill around it
+        iw, ih = b.size
+        s = min(W / iw, (H * contain) / ih)
+        fg = b.resize((int(iw * s + .5), int(ih * s + .5)), Image.LANCZOS).convert('RGBA')
+        b = fit_extend_v(b, W, H).convert('RGBA')
     else:
         b = cover(b, W, H, tx, ty).convert('RGBA')
     b = scrim(b, .62, 232)
@@ -106,6 +133,6 @@ if __name__ == '__main__':
     card(os.path.join(OUT, 'ai1-van.jpg'), 'ROBLOX', 'VEHICLES',
          'BUILT FROM A CLIENT PHOTO', ty=.52, out='shot-vehicles.jpg')
     card(os.path.join(OUT, 'ai2-animals.jpg'), 'VOXEL', 'CHARACTERS',
-         'ANIMAL PACK / 8 SPECIES', out='shot-characters.jpg', extend=True)
+         'ANIMAL PACK / 8 SPECIES', out='shot-characters.jpg', contain=True)
     card(os.path.join(OUT, 'ai3-chairs.jpg'), 'ROBLOX', 'PROPS',
-         'CHAIR COLLECTION', ty=.44, out='shot-props.jpg')
+         'CHAIR COLLECTION', ty=.30, out='shot-props.jpg')
